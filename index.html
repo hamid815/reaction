@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Reaction Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+        }
+
+        /* HEADER - FAQAT KICHIK VAQT */
+        .header {
+            background: #0a0a0a;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 2px solid #ff4444;
+            flex-shrink: 0;
+        }
+
+        .timer {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            font-family: monospace;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #ff4444;
+        }
+
+        /* TO'LIQ EKRAN NUQTA MAYDONI */
+        .game-area {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            background: #000;
+            cursor: pointer;
+        }
+
+        .dot {
+            width: 50px;
+            height: 50px;
+            background: #ff4444;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 30px #ff4444;
+            border: 2px solid white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER - FAQAT KICHIK VAQT -->
+    <div class="header">
+        <div class="timer" id="timer">0.00s</div>
+    </div>
+
+    <!-- TO'LIQ EKRAN - FAQAT NUQTA -->
+    <div class="game-area" id="gameArea">
+        <div class="dot" id="dot"></div>
+    </div>
+
+    <script>
+        const dot = document.getElementById('dot');
+        const gameArea = document.getElementById('gameArea');
+        const timerEl = document.getElementById('timer');
+
+        let timer = null;
+        let startTime = null;
+        let isWaitingForFirst = true;
+        let isRunning = false;
+
+        // Random pozitsiya
+        function randomPosition() {
+            const area = gameArea.getBoundingClientRect();
+            const dotSize = 50;
+            
+            const maxX = area.width - dotSize - 20;
+            const maxY = area.height - dotSize - 20;
+            
+            const x = Math.floor(Math.random() * maxX) + 10;
+            const y = Math.floor(Math.random() * maxY) + 10;
+            
+            return { x, y };
+        }
+
+        // Nuqtani ko'chirish
+        function moveDot() {
+            const pos = randomPosition();
+            dot.style.left = pos.x + 'px';
+            dot.style.top = pos.y + 'px';
+            dot.style.transform = 'none';
+        }
+
+        // Timerni boshlash
+        function startTimer() {
+            startTime = Date.now();
+            timer = setInterval(() => {
+                const currentTime = Date.now();
+                const elapsed = (currentTime - startTime) / 1000;
+                timerEl.textContent = elapsed.toFixed(3) + 's';
+            }, 10);
+        }
+
+        // Timerni to'xtatish
+        function stopTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        // NUQTA BOSILGANDA
+        dot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            if (isWaitingForFirst) {
+                // 1-BOSISH: Timerni boshlash
+                isWaitingForFirst = false;
+                isRunning = true;moveDot();
+                startTimer();
+            } else if (isRunning) {
+                // 2-BOSISH: Timerni to'xtatish
+                isRunning = false;
+                isWaitingForFirst = true;
+                stopTimer();
+                
+                // Nuqtani markazga qaytarish
+                dot.style.left = '50%';
+                dot.style.top = '50%';
+                dot.style.transform = 'translate(-50%, -50%)';
+            }
+        });
+
+        // Boshlang'ich holat
+        dot.style.left = '50%';
+        dot.style.top = '50%';
+        dot.style.transform = 'translate(-50%, -50%)';
+    </script>
+</body>
+</html>
